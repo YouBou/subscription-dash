@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FilterBar } from './components/FilterBar';
 import { KpiCards } from './components/KpiCards';
 import { Charts } from './components/Charts';
+import { RawDataViewer } from './components/RawDataViewer';
 import { useFilteredData } from './hooks/useFilteredData';
+import { getDailyData } from './data/generator';
 import type { Filters } from './types';
 import { BarChart3 } from 'lucide-react';
 
@@ -18,6 +20,7 @@ const defaultFilters: Filters = {
 export default function App() {
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const { metrics, chartData } = useFilteredData(filters);
+  const allData = useMemo(() => getDailyData(), []);
 
   return (
     <div className="app">
@@ -44,6 +47,7 @@ export default function App() {
         <FilterBar filters={filters} onChange={setFilters} />
         <KpiCards metrics={metrics} />
         <Charts data={chartData} />
+        <RawDataViewer data={allData} filters={filters} />
       </main>
     </div>
   );

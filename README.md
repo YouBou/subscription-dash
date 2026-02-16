@@ -1,73 +1,85 @@
-# React + TypeScript + Vite
+# Subscription Analytics Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+モバイルアプリのサブスクリプション契約状況を可視化するダッシュボードです。
 
-Currently, two official plugins are available:
+## セットアップ
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 技術スタック
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- React + TypeScript + Vite
+- Recharts（グラフ描画）
+- date-fns（日付操作）
+- lucide-react（アイコン）
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 機能一覧
+
+### KPI カード（5 種）
+
+| 指標 | 説明 |
+|------|------|
+| 有効サブスク数 | 選択期間末時点のアクティブ契約数 |
+| 新規契約 | 期間内の新規サブスクリプション数 |
+| 解約数 | 期間内の解約数 |
+| MRR | 月次経常収益（Monthly Recurring Revenue） |
+| トライアル転換率 | トライアル開始からの有料転換率 |
+
+各カードには前期比の変動率が色付きで表示されます。
+
+### フィルター
+
+- **期間**: 7日 / 30日 / 90日 / 180日 / 1年
+- **プラットフォーム**: すべて / iOS / Android
+- **プラン**: すべて / 月額 / 年額
+
+フィルター変更時、KPI・グラフ・生データすべてが連動して更新されます。
+
+### グラフ（4 種）
+
+- 有効サブスクリプション推移（エリアチャート）
+- 新規契約 / 解約（棒グラフ）
+- MRR 推移（エリアチャート）
+- トライアル転換率（折れ線グラフ）
+
+### 生データビューア
+
+ダッシュボード下部の「生データを表示」ボタンから、フィルター適用済みの全レコードをテーブル形式で閲覧できます。
+
+- カラムヘッダーをクリックしてソート（昇順/降順）
+- 50 件ごとのページネーション
+- CSV エクスポート機能
+- プラットフォーム・プランをバッジで視覚的に区別
+
+### ダミーデータ
+
+2025/1/1 〜 2026/2/15 の約 14 ヶ月分のデータを自動生成します。
+
+- **ランダム生成**: ページ読み込み（サーバー起動 / フルリロード）のたびに異なるデータが生成されます
+- **リアルなトレンド**: 季節変動（Q1/Q4 に増加）、曜日効果（週末は減少）、緩やかな成長トレンド
+- **ランダムスパイク**: 8〜14 回のキャンペーンスパイクがランダムな日付で発生
+- **パラメータのばらつき**: 基本値（初期契約数・新規獲得数・解約数等）が起動ごとにランダムに変動
+- **ガウシアンノイズ**: 日次データに正規分布ノイズを付与
+
+## ファイル構成
+
+```
+src/
+├── App.tsx                    # メインアプリケーション
+├── main.tsx                   # エントリポイント
+├── index.css                  # グローバルスタイル
+├── types/
+│   └── index.ts               # 型定義
+├── data/
+│   └── generator.ts           # ダミーデータ生成器
+├── hooks/
+│   └── useFilteredData.ts     # フィルター・集計ロジック
+└── components/
+    ├── FilterBar.tsx           # フィルター UI
+    ├── KpiCards.tsx            # KPI カード
+    ├── Charts.tsx              # グラフ 4 種
+    └── RawDataViewer.tsx       # 生データテーブル
 ```

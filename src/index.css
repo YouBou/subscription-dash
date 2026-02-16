@@ -318,6 +318,243 @@ body {
   }
 }
 
+/* Raw Data Viewer */
+.raw-data-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 12px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  width: 100%;
+  justify-content: center;
+}
+
+.raw-data-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.raw-data-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--border-light);
+  color: var(--text-muted);
+}
+
+.raw-data-panel {
+  margin-top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.raw-data-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.raw-data-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+}
+
+.raw-data-title h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.raw-data-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.raw-data-export {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.raw-data-export:hover {
+  border-color: var(--positive);
+  color: var(--positive);
+  background: var(--positive-bg);
+}
+
+.raw-data-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.raw-data-close:hover {
+  background: var(--border-light);
+  color: var(--text-primary);
+}
+
+.raw-data-table-wrapper {
+  overflow-x: auto;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.raw-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.raw-data-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.raw-data-table th {
+  padding: 10px 14px;
+  background: var(--border-light);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.raw-data-table th:hover {
+  background: #e8ecf1;
+}
+
+.th-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.raw-data-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+
+.raw-data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.raw-data-table tbody tr:hover {
+  background: #f8fafd;
+}
+
+.platform-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.platform-badge.ios {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.platform-badge.android {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.plan-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.plan-badge.monthly {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.plan-badge.annual {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.raw-data-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.raw-data-pagination button {
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.raw-data-pagination button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.raw-data-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* Recharts tooltip override */
 .recharts-default-tooltip {
   font-family: 'Inter', sans-serif !important;

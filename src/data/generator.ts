@@ -1,23 +1,21 @@
 import type { DailyRecord } from '../types';
 
-// Seeded pseudo-random number generator for reproducibility
-function mulberry32(seed: number) {
-  return function () {
-    let t = (seed += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const rand = mulberry32(42);
-
 function gaussianRandom(): number {
   let u = 0,
     v = 0;
-  while (u === 0) u = rand();
-  while (v === 0) v = rand();
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function pickRandomSpikeDates(count: number, startDate: Date, endDate: Date): Set<string> {
+  const dates = new Set<string>();
+  const range = endDate.getTime() - startDate.getTime();
+  while (dates.size < count) {
+    const d = new Date(startDate.getTime() + Math.random() * range);
+    dates.add(d.toISOString().split('T')[0]);
+  }
+  return dates;
 }
 
 function generateDailyData(): DailyRecord[] {
@@ -28,12 +26,39 @@ function generateDailyData(): DailyRecord[] {
   const platforms = ['ios', 'android'] as const;
   const plans = ['monthly', 'annual'] as const;
 
-  // Base values per platform/plan
+  // Randomize base values within realistic ranges
+  const randomBase = (center: number, spread: number) =>
+    Math.round(center + (Math.random() - 0.5) * 2 * spread);
+
   const baseConfig = {
-    ios_monthly: { active: 12000, newSub: 80, cancel: 50, price: 980, trialStart: 120 },
-    ios_annual: { active: 5500, newSub: 25, cancel: 10, price: 9800, trialStart: 40 },
-    android_monthly: { active: 8500, newSub: 65, cancel: 45, price: 980, trialStart: 95 },
-    android_annual: { active: 3800, newSub: 18, cancel: 8, price: 9800, trialStart: 30 },
+    ios_monthly: {
+      active: randomBase(12000, 2000),
+      newSub: randomBase(80, 15),
+      cancel: randomBase(50, 10),
+      price: 980,
+      trialStart: randomBase(120, 20),
+    },
+    ios_annual: {
+      active: randomBase(5500, 1000),
+      newSub: randomBase(25, 6),
+      cancel: randomBase(10, 3),
+      price: 9800,
+      trialStart: randomBase(40, 8),
+    },
+    android_monthly: {
+      active: randomBase(8500, 1500),
+      newSub: randomBase(65, 12),
+      cancel: randomBase(45, 8),
+      price: 980,
+      trialStart: randomBase(95, 15),
+    },
+    android_annual: {
+      active: randomBase(3800, 700),
+      newSub: randomBase(18, 5),
+      cancel: randomBase(8, 2),
+      price: 9800,
+      trialStart: randomBase(30, 6),
+    },
   };
 
   // Track running active count
@@ -44,12 +69,12 @@ function generateDailyData(): DailyRecord[] {
     }
   }
 
-  // Spike dates (simulate campaigns, events)
-  const spikeDates = new Set([
-    '2025-01-15', '2025-03-01', '2025-04-10', '2025-06-15',
-    '2025-07-20', '2025-09-01', '2025-10-15', '2025-11-25',
-    '2025-12-25', '2026-01-01', '2026-01-15',
-  ]);
+  // Randomly pick 8-14 spike dates
+  const spikeCount = 8 + Math.floor(Math.random() * 7);
+  const spikeDates = pickRandomSpikeDates(spikeCount, startDate, endDate);
+
+  // Randomize growth rate
+  const growthRate = 0.0002 + Math.random() * 0.0003;
 
   const current = new Date(startDate);
   let dayIndex = 0;
@@ -66,19 +91,19 @@ function generateDailyData(): DailyRecord[] {
     // Weekend dip
     const weekendFactor = dayOfWeek === 0 || dayOfWeek === 6 ? 0.7 : 1.0;
 
-    // Growth trend over time (slight upward)
-    const growthFactor = 1 + dayIndex * 0.0003;
+    // Growth trend over time
+    const growthFactor = 1 + dayIndex * growthRate;
 
     // Spike
     const isSpike = spikeDates.has(dateStr);
-    const spikeFactor = isSpike ? 1.8 + rand() * 0.7 : 1.0;
+    const spikeFactor = isSpike ? 1.8 + Math.random() * 0.7 : 1.0;
 
     for (const platform of platforms) {
       for (const plan of plans) {
         const key = `${platform}_${plan}` as keyof typeof baseConfig;
         const cfg = baseConfig[key];
 
-        const noise = () => 1 + gaussianRandom() * 0.12;
+        const noise = () => 1 + gaussianRandom() * 0.15;
 
         const newSubs = Math.max(
           1,
@@ -107,10 +132,10 @@ function generateDailyData(): DailyRecord[] {
         // Trial conversion: 30-55% base, better on iOS, better for annual
         const baseConvRate =
           platform === 'ios' ? (plan === 'annual' ? 0.48 : 0.38) : plan === 'annual' ? 0.42 : 0.32;
-        const convRate = Math.min(0.8, Math.max(0.1, baseConvRate + gaussianRandom() * 0.06));
+        const convRate = Math.min(0.8, Math.max(0.1, baseConvRate + gaussianRandom() * 0.08));
         const trialConversions = Math.round(trialStarts * convRate);
 
-        // MRR = active * price / 100 (price is in yen)
+        // MRR = active * monthlyPrice
         const monthlyPrice = plan === 'annual' ? cfg.price / 12 : cfg.price;
         const mrr = Math.round(activeCounts[key] * monthlyPrice);
 
@@ -135,12 +160,9 @@ function generateDailyData(): DailyRecord[] {
   return records;
 }
 
-// Generate once and cache
-let cachedData: DailyRecord[] | null = null;
+// Generate once per page load (changes on server restart / full reload)
+const generatedData: DailyRecord[] = generateDailyData();
 
 export function getDailyData(): DailyRecord[] {
-  if (!cachedData) {
-    cachedData = generateDailyData();
-  }
-  return cachedData;
+  return generatedData;
 }

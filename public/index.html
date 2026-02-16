@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+    }
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.4rem; }
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .nav-tabs button {
+      background: transparent;
+      color: #aab;
+      border: none;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-tabs button.active {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+    .nav-tabs button:hover { color: #fff; }
+    main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .hidden { display: none !important; }
+
+    /* Dashboard View */
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .card .label { font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card .value { font-size: 1.8rem; font-weight: 700; margin-top: 0.3rem; }
+    .card .value.green { color: #27ae60; }
+    .card .value.red { color: #e74c3c; }
+    .card .value.blue { color: #2980b9; }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Status bar chart */
+    .status-bar { margin-top: 0.5rem; }
+    .status-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .status-row .status-label {
+      width: 90px;
+      font-size: 0.85rem;
+      color: #555;
+    }
+    .status-row .bar-bg {
+      flex: 1;
+      height: 22px;
+      background: #eee;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-right: 0.5rem;
+    }
+    .status-row .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s;
+    }
+    .status-row .bar-count {
+      width: 30px;
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Plan breakdown table */
+    .plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+    }
+    .plan-table th, .plan-table td {
+      text-align: left;
+      padding: 0.5rem 0.8rem;
+      border-bottom: 1px solid #eee;
+      font-size: 0.9rem;
+    }
+    .plan-table th {
+      color: #888;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+
+    /* Subscription table */
+    .sub-table-wrap {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+    .sub-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .sub-table th, .sub-table td {
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .sub-table th {
+      background: #fafafa;
+      color: #888;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .sub-table tr:hover { background: #f9f9ff; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-active { background: #d4edda; color: #155724; }
+    .badge-cancelled { background: #f8d7da; color: #721c24; }
+    .badge-past_due { background: #fff3cd; color: #856404; }
+    .badge-trialing { background: #cce5ff; color: #004085; }
+    .badge-paused { background: #e2e3e5; color: #383d41; }
+
+    /* Raw Data View */
+    .raw-data-controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .raw-data-controls button {
+      padding: 0.5rem 1rem;
+      border: 1px solid #ddd;
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    .raw-data-controls button.active {
+      background: #1a1a2e;
+      color: #fff;
+      border-color: #1a1a2e;
+    }
+    .raw-data-controls button:hover { background: #e8e8ee; }
+    .raw-data-controls button.active:hover { background: #2a2a4e; }
+    pre.raw-json {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1.5rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .copy-btn {
+      padding: 0.4rem 0.8rem;
+      background: #27ae60;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      margin-left: auto;
+    }
+    .copy-btn:hover { background: #219a52; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Subscription Dashboard</h1>
+    <nav class="nav-tabs">
+      <button id="tab-dashboard" class="active" onclick="showView('dashboard')">Dashboard</button>
+      <button id="tab-raw" onclick="showView('raw')">Raw Data</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Dashboard View -->
+    <div id="view-dashboard">
+      <div class="metric-cards" id="metric-cards"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">Status Breakdown</div>
+          <div class="status-bar" id="status-bar"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Plan Breakdown</div>
+          <table class="plan-table" id="plan-table">
+            <thead><tr><th>Plan</th><th>Count</th><th>MRR</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="section-title">Subscriptions</div>
+      <div class="sub-table-wrap">
+        <table class="sub-table" id="sub-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Customer</th><th>Email</th><th>Plan</th>
+              <th>Interval</th><th>Price</th><th>MRR</th><th>Status</th>
+              <th>Start Date</th><th>Period End</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Raw Data View -->
+    <div id="view-raw" class="hidden">
+      <div class="raw-data-controls">
+        <button id="raw-btn-summary" class="active" onclick="showRawData('summary')">Summary</button>
+        <button id="raw-btn-subscriptions" onclick="showRawData('subscriptions')">Subscriptions</button>
+        <button class="copy-btn" onclick="copyRawData()">Copy to Clipboard</button>
+      </div>
+      <pre class="raw-json" id="raw-json"></pre>
+    </div>
+  </main>
+
+  <script>
+    let summaryData = null;
+    let subscriptionsData = null;
+    let currentRawView = 'summary';
+
+    async function fetchData() {
+      const [sumRes, subRes] = await Promise.all([
+        fetch('/api/summary'),
+        fetch('/api/subscriptions'),
+      ]);
+      summaryData = await sumRes.json();
+      subscriptionsData = await subRes.json();
+      renderDashboard();
+      showRawData('summary');
+    }
+
+    function fmt(n) {
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderDashboard() {
+      const s = summaryData;
+
+      // Metric cards
+      const cards = [
+        { label: 'Total Subscriptions', value: s.totalSubscriptions, cls: '' },
+        { label: 'Monthly Recurring Revenue', value: '$' + fmt(s.totalMrr), cls: 'green' },
+        { label: 'Annual Recurring Revenue', value: '$' + fmt(s.arr), cls: 'blue' },
+        { label: 'Churn Rate', value: s.churnRate + '%', cls: 'red' },
+        { label: 'Active', value: s.statusCounts.active, cls: 'green' },
+        { label: 'Past Due', value: s.statusCounts.past_due, cls: 'red' },
+      ];
+      document.getElementById('metric-cards').innerHTML = cards.map(c => `
+        <div class="card">
+          <div class="label">${c.label}</div>
+          <div class="value ${c.cls}">${c.value}</div>
+        </div>
+      `).join('');
+
+      // Status bar
+      const colors = { active: '#27ae60', cancelled: '#e74c3c', past_due: '#f39c12', trialing: '#3498db', paused: '#95a5a6' };
+      const total = s.totalSubscriptions;
+      document.getElementById('status-bar').innerHTML = Object.entries(s.statusCounts).map(([k, v]) => `
+        <div class="status-row">
+          <span class="status-label">${k.replace('_', ' ')}</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:${total ? (v/total*100) : 0}%;background:${colors[k] || '#aaa'}"></div></div>
+          <span class="bar-count">${v}</span>
+        </div>
+      `).join('');
+
+      // Plan breakdown
+      const tbody = document.querySelector('#plan-table tbody');
+      tbody.innerHTML = Object.entries(s.planBreakdown)
+        .sort((a, b) => b[1].mrr - a[1].mrr)
+        .map(([plan, d]) => `<tr><td>${plan}</td><td>${d.count}</td><td>$${fmt(d.mrr)}</td></tr>`)
+        .join('');
+
+      // Subscriptions table
+      const stbody = document.querySelector('#sub-table tbody');
+      stbody.innerHTML = subscriptionsData.map(sub => `
+        <tr>
+          <td>${sub.id}</td>
+          <td>${sub.customerName}</td>
+          <td>${sub.email}</td>
+          <td>${sub.plan}</td>
+          <td>${sub.interval}</td>
+          <td>$${fmt(sub.priceUsd)}</td>
+          <td>$${fmt(sub.mrr)}</td>
+          <td><span class="badge badge-${sub.status}">${sub.status}</span></td>
+          <td>${sub.startDate}</td>
+          <td>${sub.currentPeriodEnd}</td>
+        </tr>
+      `).join('');
+    }
+
+    function showView(view) {
+      document.getElementById('view-dashboard').classList.toggle('hidden', view !== 'dashboard');
+      document.getElementById('view-raw').classList.toggle('hidden', view !== 'raw');
+      document.getElementById('tab-dashboard').classList.toggle('active', view === 'dashboard');
+      document.getElementById('tab-raw').classList.toggle('active', view === 'raw');
+    }
+
+    function showRawData(type) {
+      currentRawView = type;
+      const data = type === 'summary' ? summaryData : subscriptionsData;
+      document.getElementById('raw-json').textContent = JSON.stringify(data, null, 2);
+      document.getElementById('raw-btn-summary').classList.toggle('active', type === 'summary');
+      document.getElementById('raw-btn-subscriptions').classList.toggle('active', type === 'subscriptions');
+    }
+
+    function copyRawData() {
+      const text = document.getElementById('raw-json').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy to Clipboard'; }, 1500);
+      });
+    }
+
+    fetchData();
+  </script>
+</body>
+</html>
